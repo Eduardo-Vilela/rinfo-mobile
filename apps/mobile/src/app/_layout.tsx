@@ -17,24 +17,25 @@ SplashScreen.setOptions({ duration: 300, fade: true });
 function Navegacion() {
   const { listo } = useProgreso();
   const { cargando, sesion } = useSesion();
-  // Login obligatorio. Si el build no tiene Supabase configurado, la app se usa sin cuenta.
-  const adentro = !authConfigurado || !!sesion;
+  // La cuenta es opcional: se puede usar todo sin ella. Login solo sin sesión; Tu cuenta solo con sesión.
+  const conCuenta = authConfigurado && !!sesion;
   const [fuentes, errorFuentes] = useFonts(Ionicons.font);
   const preparado = listo && !cargando && (fuentes || !!errorFuentes);
   useEffect(() => { if (preparado) SplashScreen.hide(); }, [preparado]);
   if (!preparado) return null;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.fondo } }}>
-      <Stack.Protected guard={adentro}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="leccion/[id]" />
-        <Stack.Screen name="actividad/[id]" />
-        <Stack.Screen name="ejercicio/[id]" />
-        <Stack.Screen name="resultado" options={{ animation: 'fade' }} />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="leccion/[id]" />
+      <Stack.Screen name="actividad/[id]" />
+      <Stack.Screen name="ejercicio/[id]" />
+      <Stack.Screen name="resultado" options={{ animation: 'fade' }} />
+      <Stack.Protected guard={conCuenta}>
         <Stack.Screen name="cuenta" />
       </Stack.Protected>
-      <Stack.Protected guard={!adentro}>
-        <Stack.Screen name="login" options={{ animation: 'fade' }} />
+      {/* Al entrar, el guard se apaga y la pantalla se cierra sola. */}
+      <Stack.Protected guard={authConfigurado && !sesion}>
+        <Stack.Screen name="login" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack.Protected>
     </Stack>
   );

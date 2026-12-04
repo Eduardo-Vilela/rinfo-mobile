@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { appleDisponible, BotonApple, entrarConApple, estiloBoton, tipoBoton } from '../auth/apple';
 import { entrarConGoogle, googleConfigurado } from '../auth/google';
@@ -18,6 +19,13 @@ function explicar(e: unknown): string {
   if (/network|fetch/i.test(m)) return 'No hay conexión. Revisá internet y probá de nuevo.';
   return m;
 }
+
+const BENEFICIOS: [ComponentProps<typeof Ionicons>['name'], string][] = [
+  ['cloud-done-outline', 'Tu progreso queda guardado en tu cuenta'],
+  ['phone-portrait-outline', 'Si cambiás de celular, seguís donde quedaste'],
+];
+
+const cerrar = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export function Login() {
   const [paso, setPaso] = useState<'email' | 'codigo'>('email');
@@ -51,11 +59,25 @@ export function Login() {
   return (
     <Pantalla>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={st.barra}>
+          <Pressable onPress={cerrar} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar" style={st.cerrar}>
+            <Ionicons name="close" size={24} color={color.texto} />
+          </Pressable>
+        </View>
         <ScrollView contentContainerStyle={st.contenido} keyboardShouldPersistTaps="handled">
           <View style={st.marca}>
             <Image source={require('../../assets/icon.png')} style={st.logo} accessibilityIgnoresInvertColors />
-            <Text style={st.titulo}>R-Info</Text>
-            <Text style={st.subtitulo}>Practicá para los parciales del ingreso a Informática UNLP</Text>
+            <Text style={st.titulo}>Creá tu cuenta</Text>
+            <Text style={st.subtitulo}>Es gratis y opcional. Si ya tenés una, entrás con el mismo email.</Text>
+          </View>
+
+          <View style={st.beneficios}>
+            {BENEFICIOS.map(([icono, texto]) => (
+              <View key={texto} style={st.beneficio}>
+                <Ionicons name={icono} size={18} color={color.acentoTexto} />
+                <Text style={st.beneficioTexto}>{texto}</Text>
+              </View>
+            ))}
           </View>
 
           <View style={st.tarjeta}>
@@ -141,7 +163,10 @@ export function Login() {
             {error ? <Text style={st.error} accessibilityLiveRegion="polite">{error}</Text> : null}
           </View>
 
-          <Text style={st.pie}>Usamos tu cuenta solo para guardar tu acceso. Es gratis.</Text>
+          <Pressable onPress={cerrar} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'center' }}>
+            <Text style={st.ahoraNo}>Ahora no, seguir sin cuenta</Text>
+          </Pressable>
+          <Text style={st.pie}>Usamos tu email solo para tu cuenta. Podés eliminarla cuando quieras.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </Pantalla>
@@ -149,10 +174,16 @@ export function Login() {
 }
 
 const st = StyleSheet.create({
-  contenido: { flexGrow: 1, justifyContent: 'center', padding: espacio(5), gap: espacio(6) },
+  barra: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: espacio(3), paddingTop: espacio(2) },
+  cerrar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  contenido: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: espacio(5), paddingBottom: espacio(6), gap: espacio(5) },
+  beneficios: { gap: espacio(2), alignSelf: 'center' },
+  beneficio: { flexDirection: 'row', alignItems: 'center', gap: espacio(2) },
+  beneficioTexto: { fontSize: 14, color: color.texto },
+  ahoraNo: { fontSize: 15, fontWeight: '700', color: color.suave },
   marca: { alignItems: 'center', gap: espacio(2) },
   logo: { width: 84, height: 84, borderRadius: 22, marginBottom: espacio(2) },
-  titulo: { fontSize: 32, fontWeight: '800', color: color.texto, letterSpacing: -0.5 },
+  titulo: { fontSize: 28, fontWeight: '800', color: color.texto, letterSpacing: -0.5 },
   subtitulo: { fontSize: 15, lineHeight: 21, color: color.suave, textAlign: 'center', maxWidth: 300 },
   tarjeta: { backgroundColor: color.tarjeta, borderRadius: radio.lg, padding: espacio(5), gap: espacio(3), ...sombra },
   google: {

@@ -4,8 +4,8 @@ import { useCallback, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CAPITULOS, EJERCICIOS, LECCIONES, type Ejercicio, type EjercicioPrograma, type Leccion } from 'rinfo-core';
 import { Pantalla } from '../components/Pantalla';
-import { authConfigurado } from '../auth/supabase';
-import { BarraProgreso, Boton, BotonIcono, Chip, Encabezado, s as ui, Tarjeta } from '../components/ui';
+import { BotonCuenta, SugerenciaCuenta } from '../components/Cuenta';
+import { BarraProgreso, Boton, Chip, Encabezado, s as ui, Tarjeta } from '../components/ui';
 import { useProgreso } from '../progreso';
 import { color, espacio, radio } from '../theme';
 
@@ -19,9 +19,7 @@ function useProgresoEnFoco() {
   return progreso;
 }
 
-const botonCuenta = authConfigurado
-  ? <BotonIcono icono="person-circle-outline" etiqueta="Tu cuenta" onPress={() => router.push('/cuenta')} />
-  : undefined;
+const botonCuenta = <BotonCuenta />;
 
 const abrirLeccion = (l: Leccion) => router.push({ pathname: '/leccion/[id]', params: { id: l.id } });
 const abrirEjercicio = (e: Ejercicio, examen = false) =>
@@ -75,6 +73,7 @@ function Aprender({ lecciones, resueltos, abrirLeccion }: { lecciones: Set<strin
           <BarraProgreso valor={hechas / LECCIONES.length} />
           {siguiente ? <Boton titulo={`Seguir: ${siguiente.titulo}`} icono="arrow-forward" onPress={() => abrirLeccion(siguiente)} /> : null}
         </Tarjeta>
+        <SugerenciaCuenta avance={lecciones.size + resueltos.size} />
         {LECCIONES.map((l) => {
           const hecha = lecciones.has(l.id);
           const actividades = l.actividades.length;
@@ -145,6 +144,7 @@ function Practicar({ resueltos, abrir }: { resueltos: Set<string>; abrir: (e: Ej
           </View>
           <BarraProgreso valor={hechos / programas.length} />
         </Tarjeta>
+        <SugerenciaCuenta avance={resueltos.size} />
         {CAPITULOS.map((cap) => {
           const items = cap.ejercicios.filter((e) => e.tipo === 'programa');
           return items.length ? <Grupo key={cap.capitulo} titulo={cap.capitulo} items={items} resueltos={resueltos} abrir={abrir} /> : null;

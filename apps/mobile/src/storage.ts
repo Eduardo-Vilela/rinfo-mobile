@@ -35,3 +35,19 @@ export async function borrarProgreso() {
     await AsyncStorage.multiRemove(claves.filter((k) => k === RESUELTOS || k === LECCIONES || k.startsWith(BORRADOR)));
   } catch {}
 }
+
+/** Reemplaza el progreso local (después de unirlo con el de la nube). */
+export async function guardarProgreso(resueltos: Set<string>, lecciones: Set<string>) {
+  try {
+    await AsyncStorage.multiSet([[RESUELTOS, JSON.stringify([...resueltos])], [LECCIONES, JSON.stringify([...lecciones])]]);
+  } catch {}
+}
+
+const SUGERENCIA = 'sugerencia-cuenta';
+/** Momento (ms) en que se cerró la sugerencia de crear cuenta, o 0. */
+export async function leerSugerenciaCerrada(): Promise<number> {
+  try { return Number((await AsyncStorage.getItem(SUGERENCIA)) ?? 0) || 0; } catch { return 0; }
+}
+export async function cerrarSugerencia() {
+  try { await AsyncStorage.setItem(SUGERENCIA, String(Date.now())); } catch {}
+}

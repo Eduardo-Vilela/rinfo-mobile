@@ -1,11 +1,13 @@
 # Login (Supabase + Google + Apple + email)
 
-El login es obligatorio. La URL y la publishable key del proyecto están en `apps/mobile/src/auth/supabase.ts`
+La cuenta es opcional: la app se usa entera sin ella. Después de 2 actividades aparece una tarjeta
+"Guardá tu progreso" (si se cierra, vuelve a la semana) y el ícono de persona abre el registro.
+Con cuenta, el progreso se une con la nube al entrar y se sube cada vez que cambia. La URL y la publishable key del proyecto están en `apps/mobile/src/auth/supabase.ts`
 (son públicas). Para desarrollar sin cuentas: `EXPO_PUBLIC_SIN_LOGIN=1`.
 
 ## 1. Supabase
 1. Crear un proyecto gratis en https://supabase.com.
-2. SQL Editor → pegar `supabase/migrations/0001_cuentas.sql` → Run.
+2. SQL Editor → pegar y correr, en orden, `supabase/migrations/0001_cuentas.sql` y `0002_progreso.sql`.
 3. Project Settings → API: copiar **Project URL** y la **publishable key** (`sb_publishable_…`, o la `anon` si es un proyecto viejo).
 4. Authentication → Emails (requiere SMTP propio): en **Confirm signup** (primer ingreso) y en **Magic link or OTP**
    (siguientes) poner asunto `Tu código de R-Info` y en Source pegar `supabase/templates/codigo-acceso.html`.
